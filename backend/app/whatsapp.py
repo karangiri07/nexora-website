@@ -5,7 +5,7 @@ from .models import Enquiry
 
 def build_message(e: Enquiry) -> str:
     return (
-        "Hello NEXORA Team!\n\n"
+        "Hello SOFTLANCE Team!\n\n"
         "You have received a new website enquiry.\n\n"
         f"Name: {e.name}\n\n"
         f"Business Name: {e.business_name or 'Not provided'}\n\n"
@@ -15,7 +15,7 @@ def build_message(e: Enquiry) -> str:
         f"Budget: {e.budget or 'Not provided'}\n\n"
         f"Project Details:\n{e.project_description}\n\n"
         "Please follow up with this enquiry.\n\n"
-        "Source: NEXORA Website"
+        "Source: SOFTLANCE Website"
     )
 
 

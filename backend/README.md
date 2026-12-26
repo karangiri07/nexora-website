@@ -1,4 +1,4 @@
-# NEXORA backend (FastAPI + PostgreSQL)
+# SOFTLANCE backend (FastAPI + PostgreSQL)
 
 Saves website enquiries to PostgreSQL (Neon) and returns a pre-filled WhatsApp link.
 The visitor still has to press **Send** in WhatsApp, so a delivered message is never claimed.
@@ -46,7 +46,7 @@ python -c "import secrets;print(secrets.token_urlsafe(48))"   # SECRET_KEY
 5. Deploy. Free Render services sleep after ~15 min idle; the first request can take up to a minute (the form shows a "waking up" message).
 
 ### 4. Connect the frontend
-In `js/main.js` set `var NEXORA_CONTACT={api:"https://YOUR-SERVICE.onrender.com", ...}`, commit and push. Vercel redeploys.
+In `js/main.js` set `var SOFTLANCE_CONTACT={api:"https://YOUR-SERVICE.onrender.com", ...}`, commit and push. Vercel redeploys.
 
 ### 5. Test
 ```

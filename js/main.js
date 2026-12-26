@@ -1,6 +1,6 @@
-// api = base URL of the NEXORA backend on Render, no trailing slash (e.g. https://nexora-api.onrender.com).
+// api = base URL of the SOFTLANCE backend on Render, no trailing slash (e.g. https://nexora-api.onrender.com).
 // While api is empty the form falls back to a plain WhatsApp chat with the enquiry pre-filled.
-var NEXORA_CONTACT={api:"https://nexora-api-6tf4.onrender.com",whatsapp:"918767911758"};
+var SOFTLANCE_CONTACT={api:"https://nexora-api-6tf4.onrender.com",whatsapp:"918767911758"};
 (function(){
 var $=function(s,c){return(c||document).querySelector(s)},$$=function(s,c){return[].slice.call((c||document).querySelectorAll(s))};
 var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,hd=$('#hd');
@@ -55,10 +55,10 @@ fm.onsubmit=function(e){e.preventDefault();if(busy||sent)return;
 var bad=null;$$('#n,#b,#e,#ph,#sv,#bu,#d',fm).forEach(function(f){if(check(f)&&!bad)bad=f});
 if(bad){bad.focus();return say('Please fix the highlighted fields.',1)}
 if($('#hp').value)return say('Your enquiry could not be sent.',1);
-var C=NEXORA_CONTACT,v=function(id){return $(id).value.trim()},
+var C=SOFTLANCE_CONTACT,v=function(id){return $(id).value.trim()},
 data={name:v('#n'),business_name:v('#b')||null,email:v('#e'),phone:v('#ph')||null,service:v('#sv'),budget:v('#bu')||null,project_description:v('#d'),website_url:$('#hp').value};
 if(!C.api){ /* backend not connected yet: nothing is saved, the visitor sends the message themselves */
-var t='Hello NEXORA Team!\n\nName: '+data.name+'\nBusiness: '+(data.business_name||'-')+'\nEmail: '+data.email+'\nPhone: '+(data.phone||'-')+'\nService: '+data.service+'\nBudget: '+(data.budget||'-')+'\n\n'+data.project_description;
+var t='Hello SOFTLANCE Team!\n\nName: '+data.name+'\nBusiness: '+(data.business_name||'-')+'\nEmail: '+data.email+'\nPhone: '+(data.phone||'-')+'\nService: '+data.service+'\nBudget: '+(data.budget||'-')+'\n\n'+data.project_description;
 return say('WhatsApp should open. Nothing is sent until you press Send there.',0,{href:'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t),text:'Open WhatsApp'}),window.open('https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t),'_blank','noopener')}
 busy=true;btn.disabled=true;btn.textContent='Sending…';say('Saving your enquiry…');
 var ac=new AbortController(),slow=setTimeout(function(){say('Waking up our server, this can take up to a minute…')},6000),to=setTimeout(function(){ac.abort()},60000);

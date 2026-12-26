@@ -174,10 +174,10 @@ def test_whatsapp_url_is_encoded_and_cannot_be_injected():
     q = parse_qs(p.query)
     assert list(q) == ["text"]
     text = q["text"][0]
-    assert text.startswith("Hello NEXORA Team!\n\nYou have received a new website enquiry.")
+    assert text.startswith("Hello SOFTLANCE Team!\n\nYou have received a new website enquiry.")
     assert "Name: Bob & Co" in text and "Business Name: Not provided" in text
     assert "Project Details:\nLine1\nLine2 & more=1 #hash ?x=1 https://evil.example" in text
-    assert text.endswith("Source: NEXORA Website")
+    assert text.endswith("Source: SOFTLANCE Website")
     assert "\n" not in p.query and " " not in p.query
 
 

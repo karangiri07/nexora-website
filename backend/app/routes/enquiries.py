@@ -66,7 +66,7 @@ def create_enquiry(payload: EnquiryCreate, request: Request, db: Session = Depen
         reference=enquiry.ref,
         duplicate=duplicate,
         whatsapp_url=build_url(s.whatsapp_number, build_message(enquiry)),
-        message="Your enquiry has been saved. Open WhatsApp and press Send to reach the NEXORA team.",
+        message="Your enquiry has been saved. Open WhatsApp and press Send to reach the SOFTLANCE team.",
     )
 
 

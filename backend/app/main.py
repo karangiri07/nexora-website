@@ -27,7 +27,7 @@ async def lifespan(_: FastAPI):
 
 settings = get_settings()
 app = FastAPI(
-    title="NEXORA API",
+    title="SOFTLANCE API",
     version="1.0.0",
     docs_url="/docs" if settings.debug else None,
     redoc_url=None,
