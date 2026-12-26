@@ -1,6 +1,6 @@
 // api = base URL of the NEXORA backend on Render, no trailing slash (e.g. https://nexora-api.onrender.com).
 // While api is empty the form falls back to a plain WhatsApp chat with the enquiry pre-filled.
-var NEXORA_CONTACT={api:"",whatsapp:"918767911758"};
+var NEXORA_CONTACT={api:"https://nexora-api-6tf4.onrender.com",whatsapp:"918767911758"};
 (function(){
 var $=function(s,c){return(c||document).querySelector(s)},$$=function(s,c){return[].slice.call((c||document).querySelectorAll(s))};
 var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,hd=$('#hd');
