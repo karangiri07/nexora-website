@@ -1,5 +1,6 @@
-// Add real business details here. endpoint = form service URL; whatsapp = digits with country code.
-var NEXORA_CONTACT={endpoint:"",email:"",whatsapp:"918767911758"};
+// api = base URL of the NEXORA backend on Render, no trailing slash (e.g. https://nexora-api.onrender.com).
+// While api is empty the form falls back to a plain WhatsApp chat with the enquiry pre-filled.
+var NEXORA_CONTACT={api:"",whatsapp:"918767911758"};
 (function(){
 var $=function(s,c){return(c||document).querySelector(s)},$$=function(s,c){return[].slice.call((c||document).querySelectorAll(s))};
 var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,hd=$('#hd');
@@ -33,18 +34,47 @@ addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(onS)}
 function fit(){sizeHs();onS()}addEventListener('resize',fit);addEventListener('load',fit);fit();
 /* magnetic buttons */
 if(matchMedia('(pointer:fine)').matches&&!rm)$$('.btn.f').forEach(function(b){b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.transform='translate('+((e.clientX-r.left-r.width/2)*.15)+'px,'+((e.clientY-r.top-r.height/2)*.25)+'px)'});b.addEventListener('pointerleave',function(){b.style.transform=''})});
-/* form */
-var fm=$('#fm');fm.onsubmit=function(e){e.preventDefault();var bad=false,body=[];
-$$('input,select,textarea',fm).forEach(function(f){var er=f.parentNode.querySelector('.er'),m='';if(f.required&&!f.value.trim())m='Please fill in this field.';else if(f.type==='email'&&f.value&&!/^\S+@\S+\.\S+$/.test(f.value))m='Enter a valid email like name@company.com.';f.setAttribute('aria-invalid',!!m);er.textContent=m;if(m&&!bad){bad=true;f.focus()}body.push(f.name+': '+f.value)});
-if(bad)return;
-var C=NEXORA_CONTACT,ok=$('#ok'),btn=$('#sub'),txt=body.filter(function(l){return !/^website_url/.test(l)}).join('\n');
-function say(t,err){ok.textContent=t;ok.classList.add('on');ok.classList.toggle('bad',!!err)}
+/* form: validates, saves through the backend, then opens a pre-filled WhatsApp chat */
+var fm=$('#fm'),ok=$('#ok'),btn=$('#sub'),busy=false,sent=false,lbl=btn.textContent;
+var MAP={name:'n',business_name:'b',email:'e',phone:'ph',service:'sv',budget:'bu',project_description:'d'};
+function say(t,err,link){ok.textContent=t;ok.classList.add('on');ok.classList.toggle('bad',!!err);
+if(link){ok.appendChild(document.createTextNode(' '));var a=document.createElement('a');a.href=link.href;a.target='_blank';a.rel='noopener';a.textContent=link.text;ok.appendChild(a)}}
+function setErr(f,m){var er=f.parentNode.querySelector('.er');f.setAttribute('aria-invalid',!!m);if(er)er.textContent=m||''}
+function check(f){var v=f.value.trim(),m='';
+if(f.required&&!v)m='Please fill in this field.';
+else if(f.id==='n'&&v.length<2)m='Enter your full name.';
+else if(f.id==='e'&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))m='Enter a valid email like name@company.com.';
+else if(f.id==='ph'&&v&&(!/^\+?[0-9(][0-9 ()\-.]{5,23}$/.test(v)||v.replace(/\D/g,'').length<7||v.replace(/\D/g,'').length>15))m='Enter a valid phone number, for example +91 98765 43210.';
+else if(f.id==='d'&&v&&v.length<10)m='Please describe your project in at least 10 characters.';
+else if(f.id==='d'&&v.length>2000)m='Please keep the description under 2000 characters.';
+setErr(f,m);return m}
+function waLink(u){return typeof u==='string'&&u.indexOf('https://wa.me/')===0?u:''}
+function reset(){busy=false;btn.disabled=false;btn.textContent=lbl}
+fm.addEventListener('input',function(e){if(e.target.getAttribute('aria-invalid')==='true')check(e.target);if(sent){sent=false;reset()}});
+fm.onsubmit=function(e){e.preventDefault();if(busy||sent)return;
+var bad=null;$$('#n,#b,#e,#ph,#sv,#bu,#d',fm).forEach(function(f){if(check(f)&&!bad)bad=f});
+if(bad){bad.focus();return say('Please fix the highlighted fields.',1)}
 if($('#hp').value)return say('Your enquiry could not be sent.',1);
-if(C.endpoint){btn.disabled=true;say('Sending…');var ac=new AbortController(),to=setTimeout(function(){ac.abort()},15000);
-fetch(C.endpoint,{method:'POST',headers:{Accept:'application/json'},body:new FormData($('#fm')),signal:ac.signal}).then(function(r){if(!r.ok)throw 0;$('#fm').reset();say('Thanks. Your enquiry was sent.')}).catch(function(){say('Sorry, we could not confirm your enquiry was sent. Please try again.',1)}).then(function(){clearTimeout(to);btn.disabled=false})}
-else if(C.email){say('Your email app should open. Nothing is sent until you press Send there.');location.href='mailto:'+C.email+'?subject=NEXORA%20enquiry&body='+encodeURIComponent(txt)}
-else if(C.whatsapp){say('WhatsApp should open. Nothing is sent until you press Send there.');window.open('https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(txt),'_blank','noopener')}
-else say('Online enquiries are not set up yet, so nothing was sent.',1)};
+var C=NEXORA_CONTACT,v=function(id){return $(id).value.trim()},
+data={name:v('#n'),business_name:v('#b')||null,email:v('#e'),phone:v('#ph')||null,service:v('#sv'),budget:v('#bu')||null,project_description:v('#d'),website_url:$('#hp').value};
+if(!C.api){ /* backend not connected yet: nothing is saved, the visitor sends the message themselves */
+var t='Hello NEXORA Team!\n\nName: '+data.name+'\nBusiness: '+(data.business_name||'-')+'\nEmail: '+data.email+'\nPhone: '+(data.phone||'-')+'\nService: '+data.service+'\nBudget: '+(data.budget||'-')+'\n\n'+data.project_description;
+return say('WhatsApp should open. Nothing is sent until you press Send there.',0,{href:'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t),text:'Open WhatsApp'}),window.open('https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t),'_blank','noopener')}
+busy=true;btn.disabled=true;btn.textContent='Sending…';say('Saving your enquiry…');
+var ac=new AbortController(),slow=setTimeout(function(){say('Waking up our server, this can take up to a minute…')},6000),to=setTimeout(function(){ac.abort()},60000);
+function fail(m){say(m,1,{href:'https://wa.me/'+C.whatsapp,text:'Chat on WhatsApp instead'});reset()}
+fetch(C.api.replace(/\/+$/,'')+'/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal:ac.signal})
+.then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{r:r,j:j}})})
+.then(function(x){var r=x.r,j=x.j,u=waLink(j.whatsapp_url);
+if(r.ok&&u){sent=true;busy=false;btn.textContent='Enquiry saved';fm.reset();
+say('Your enquiry is saved (ref '+j.reference+'). Opening WhatsApp. It is only delivered once you press Send there.',0,{href:u,text:'Open WhatsApp again'});
+var w=window.open(u,'_blank');if(w){try{w.opener=null}catch(_){}}else say('Your enquiry is saved (ref '+j.reference+'). Tap the link to open WhatsApp and press Send.',0,{href:u,text:'Open WhatsApp'})}
+else if(r.status===422&&j.errors){var first=null;j.errors.forEach(function(er){var f=$('#'+MAP[er.field]);if(f){setErr(f,er.message);if(!first)first=f}});if(first)first.focus();say('Please fix the highlighted fields.',1);reset()}
+else if(r.status===429)fail('Too many attempts. Please wait a few minutes and try again. Your details are still in the form.');
+else if(r.status===413||r.status===400)fail('Your enquiry could not be processed. Please check the details and try again.');
+else fail('We could not save your enquiry right now. Your details are still in the form, so you can press Send enquiry again.')})
+.catch(function(){fail(ac.signal.aborted?'The server took too long to respond. Your details are still in the form, so you can try again.':'We could not reach the server. Check your connection. Your details are still in the form, so you can try again.')})
+.then(function(){clearTimeout(slow);clearTimeout(to)})};
 /* 3D */
 var box=$('#stage');
 try{
