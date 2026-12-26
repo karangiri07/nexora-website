@@ -1,4 +1,4 @@
-// api = base URL of the SOFTLANCE backend on Render, no trailing slash (e.g. https://nexora-api.onrender.com).
+// api = base URL of the SOFTLANCE backend on Render, no trailing slash (e.g. https://your-api.onrender.com).
 // While api is empty the form falls back to a plain WhatsApp chat with the enquiry pre-filled.
 var SOFTLANCE_CONTACT={api:"https://nexora-api-6tf4.onrender.com",whatsapp:"918767911758"};
 (function(){

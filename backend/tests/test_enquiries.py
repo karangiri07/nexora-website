@@ -260,10 +260,10 @@ def test_admin_disabled_when_not_configured(client, monkeypatch):
 
 # CORS + misc ------------------------------------------------------------------------
 def test_cors_allows_only_frontend_origin(client):
-    ok = client.options("/api/enquiries", headers={"Origin": "https://nexora-website-ten-eta.vercel.app",
+    ok = client.options("/api/enquiries", headers={"Origin": "https://softlance-studio.vercel.app",
                                                    "Access-Control-Request-Method": "POST",
                                                    "Access-Control-Request-Headers": "content-type"})
-    assert ok.headers.get("access-control-allow-origin") == "https://nexora-website-ten-eta.vercel.app"
+    assert ok.headers.get("access-control-allow-origin") == "https://softlance-studio.vercel.app"
     bad = client.options("/api/enquiries", headers={"Origin": "https://evil.example",
                                                     "Access-Control-Request-Method": "POST"})
     assert "access-control-allow-origin" not in bad.headers

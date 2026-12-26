@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = ""
-    frontend_origin: str = "https://nexora-website-ten-eta.vercel.app"
+    frontend_origin: str = "https://softlance-studio.vercel.app"
     whatsapp_number: str = "918767911758"
     admin_username: str = ""
     admin_password_hash: str = ""

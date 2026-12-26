@@ -36,7 +36,7 @@ python -c "import secrets;print(secrets.token_urlsafe(48))"   # SECRET_KEY
 | Key | Value |
 |---|---|
 | `DATABASE_URL` | Neon connection string |
-| `FRONTEND_ORIGIN` | `https://nexora-website-ten-eta.vercel.app` (no trailing slash; comma-separate if you add a custom domain) |
+| `FRONTEND_ORIGIN` | `https://softlance-studio.vercel.app` (no trailing slash; comma-separate if you add a custom domain) |
 | `WHATSAPP_NUMBER` | `918767911758` |
 | `ADMIN_USERNAME` | your admin username |
 | `ADMIN_PASSWORD_HASH` | the bcrypt hash from step 2 |
@@ -52,7 +52,7 @@ In `js/main.js` set `var SOFTLANCE_CONTACT={api:"https://YOUR-SERVICE.onrender.c
 ```
 curl https://YOUR-SERVICE.onrender.com/api/health
 curl -X POST https://YOUR-SERVICE.onrender.com/api/enquiries -H "Content-Type: application/json" \
-  -H "Origin: https://nexora-website-ten-eta.vercel.app" \
+  -H "Origin: https://softlance-studio.vercel.app" \
   -d '{"name":"Test User","email":"test@example.com","service":"AI Automation","project_description":"Testing the enquiry form end to end."}'
 # admin
 TOKEN=$(curl -s -X POST .../api/admin/login -H "Content-Type: application/json" -d '{"username":"...","password":"..."}' | python -c "import sys,json;print(json.load(sys.stdin)['access_token'])")

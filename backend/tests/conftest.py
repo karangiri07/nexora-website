@@ -5,7 +5,7 @@ import pytest
 
 ADMIN_PW = "correct-horse-battery"
 os.environ.setdefault("DATABASE_URL", "sqlite://")
-os.environ["FRONTEND_ORIGIN"] = "https://nexora-website-ten-eta.vercel.app"
+os.environ["FRONTEND_ORIGIN"] = "https://softlance-studio.vercel.app"
 os.environ["ADMIN_USERNAME"] = "nexora_admin"
 os.environ["ADMIN_PASSWORD_HASH"] = bcrypt.hashpw(ADMIN_PW.encode(), bcrypt.gensalt(4)).decode()
 os.environ["SECRET_KEY"] = "test-secret-key-test-secret-key-test-secret"
