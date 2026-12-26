@@ -18,7 +18,12 @@ matchMedia('(min-width:981px)').addEventListener('change',function(e){if(e.match
 addEventListener('keydown',function(e){if(e.key==='Escape'){tg(false);mg(false)}});
 function tab(i){$$('.tab').forEach(function(t,j){t.setAttribute('aria-selected',i===j)});$$('.pn').forEach(function(p,j){p.classList.toggle('on',i===j)})}
 $$('.tab').forEach(function(t,i){t.onclick=function(){tab(i)}});
-$$('#mega a').forEach(function(a){a.onclick=function(){tab(+a.dataset.t);mg(false)}});
+$$('#mega a').forEach(function(a){a.onclick=function(e){mg(false);var c=$('#svc'+a.dataset.t);if(c){e.preventDefault();c.scrollIntoView({behavior:rm?'auto':'smooth',block:'center'});c.classList.add('hl');setTimeout(function(){c.classList.remove('hl')},1600)}}});
+$$('.sc').forEach(function(c){c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')})});
+/* soft cursor light (desktop mouse only) */
+if(matchMedia('(pointer:fine)').matches&&!rm){var cg=document.createElement('div');cg.id='cg';document.body.appendChild(cg);var cx=0,cy=0,cq=false;addEventListener('pointermove',function(e){cx=e.clientX;cy=e.clientY;cg.classList.add('on');if(!cq){cq=true;requestAnimationFrame(function(){cq=false;cg.style.transform='translate3d('+cx+'px,'+cy+'px,0)'})}},{passive:true});document.addEventListener('pointerleave',function(){cg.classList.remove('on')})}
+/* preloader */
+(function(){var p=$('#pre');if(!p)return;var t0=performance.now();function go(){setTimeout(function(){p.classList.add('out');setTimeout(function(){p.remove()},700)},Math.max(0,650-(performance.now()-t0)))}if(document.readyState==='complete')go();else addEventListener('load',go)})();
 $$('[data-s]').forEach(function(a){a.onclick=function(){$('#sv').value=a.dataset.s}});
 $$('.ip').forEach(function(p){p.setAttribute('aria-expanded','false');p.onclick=function(){var o=p.classList.contains('on');$$('.ip').forEach(function(x){x.classList.remove('on')});if(!o)p.classList.add('on');$$('.ip').forEach(function(x){x.setAttribute('aria-expanded',x.classList.contains('on'))})}});
 var ids=['home','services','work','about','insights'],links=$$('#nv>a,#nv>button');
@@ -88,7 +93,7 @@ G.add(new THREE.Mesh(new THREE.SphereGeometry(2.24,64,64),new THREE.ShaderMateri
 var belts=[];[[3.4,1.1,1400,0xb9a6e8,.001],[4.8,.7,700,0xA78BFA,-.0006]].forEach(function(b){var N=innerWidth<700?Math.round(b[2]*.55):b[2],m=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:b[3],roughness:.9,flatShading:true}),N),d=new THREE.Object3D();
 for(var j=0;j<N;j++){var a=Math.random()*6.283,r=b[0]+Math.pow(Math.random(),1.5)*b[1],s=.012+Math.pow(Math.random(),4)*.07;d.position.set(Math.cos(a)*r,(Math.random()-.5)*.14,Math.sin(a)*r);d.rotation.set(Math.random()*6,Math.random()*6,0);d.scale.set(s,s*(.6+Math.random()*.6),s);d.updateMatrix();m.setMatrixAt(j,d.matrix)}G.add(m);belts.push([m,b[4]])});
 var sp2=new Float32Array(900);for(var k=0;k<900;k++)sp2[k]=(Math.random()-.5)*40;var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp2,3));var pts=new THREE.Points(sg,new THREE.PointsMaterial({size:.04,color:0xC4B5FD,transparent:true,opacity:.7}));S.add(pts);
-S.add(new THREE.AmbientLight(0x4a3a80,.6));var L=new THREE.DirectionalLight(0xffffff,2.4);L.position.set(-6,3,5);S.add(L);var P=new THREE.PointLight(0x8B5CF6,3,14);P.position.set(4,-1,3);S.add(P);
+S.add(new THREE.AmbientLight(0x4a3a80,.6));var L=new THREE.DirectionalLight(0xffffff,2.4);L.position.set(-6,3,5);S.add(L);var P=new THREE.PointLight(0x8B5CF6,3,14);P.position.set(4,-1,3);S.add(P);var P2=new THREE.PointLight(0xC4B5FD,1.8,18);P2.position.set(-5,2.5,-4);S.add(P2);
 function rs(){var w=box.clientWidth;R.setSize(w,w,false);C.aspect=1;C.updateProjectionMatrix()}rs();addEventListener('resize',rs);
 var dr=false,px=0,py=0,ty=0,mx=0,my=0,vis=true,t0=performance.now();
 box.addEventListener('pointerdown',function(e){dr=true;px=e.clientX;py=e.clientY;box.style.cursor='grabbing'});addEventListener('pointerup',function(){dr=false;box.style.cursor='grab'});
