@@ -120,3 +120,16 @@ class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_in: int
+
+
+class DayCount(BaseModel):
+    date: str
+    count: int
+
+
+class StatsOut(BaseModel):
+    total: int
+    last_7_days: int
+    by_status: dict[str, int]
+    by_service: dict[str, int]
+    daily: list[DayCount]

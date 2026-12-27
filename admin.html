@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>SOFTLANCE Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#08070D">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="admin/admin.css">
+</head><body>
+<main id="login" class="lg" hidden>
+<form id="lf" class="lc" novalidate>
+<img src="images/logo-mark.webp" alt="" width="64" height="35">
+<h1>SOFTLANCE Admin</h1><p class="mu">Sign in to view enquiries.</p>
+<label>Username<input id="lu" autocomplete="username" required></label>
+<label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
+<p id="le" class="er" role="alert"></p>
+<button class="bt p" id="lb" type="submit">Sign in</button>
+</form></main>
+
+<div id="app" hidden>
+<header class="hd"><a class="br" href="./"><img src="images/logo-mark.webp" alt="" width="36" height="20"><b>SOFTLANCE</b><span>Admin</span></a>
+<div class="ha"><button class="bt" id="rf" type="button">Refresh</button><button class="bt" id="lo" type="button">Sign out</button></div></header>
+<main class="mn">
+<section class="kp" aria-label="Summary" id="kp"></section>
+<section class="gr">
+<div class="cd"><h2>Last 14 days</h2><div id="ch"></div></div>
+<div class="cd"><h2>By service</h2><div id="sv" class="bars"></div></div>
+<div class="cd"><h2>By status</h2><div id="st" class="bars"></div></div>
+</section>
+<section class="cd">
+<div class="fl">
+<input id="q" type="search" placeholder="Search name or business" aria-label="Search enquiries">
+<select id="fs" aria-label="Filter by service"><option value="">All services</option></select>
+<select id="ft" aria-label="Filter by status"><option value="">All statuses</option></select>
+<button class="bt" id="ex" type="button">Export CSV</button>
+</div>
+<p id="msg" class="mu" role="status"></p>
+<div class="tw"><table><thead><tr><th>Ref</th><th>Date</th><th>Name</th><th>Service</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="pg"><button class="bt" id="pv" type="button">← Prev</button><span id="pi" class="mu"></span><button class="bt" id="nx" type="button">Next →</button></div>
+</section>
+</main></div>
+
+<dialog id="dg" aria-labelledby="dt"><div class="dc"><div class="dh"><h2 id="dt"></h2><button class="bt" id="dx" type="button" aria-label="Close">×</button></div>
+<dl id="dl"></dl>
+<div class="da"><label>Status<select id="ds"></select></label><button class="bt p" id="dsv" type="button">Save status</button></div>
+<div class="da" id="dk"></div><p id="dm" class="mu" role="status"></p></div></dialog>
+<script src="admin/admin.js"></script>
+</body></html>

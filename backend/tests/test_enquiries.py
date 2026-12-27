@@ -288,3 +288,16 @@ def test_control_characters_stripped(client, valid, admin_headers):
     assert post(client, valid).status_code == 201
     name = client.get("/api/enquiries", headers=admin_headers).json()["items"][0]["name"]
     assert name == "Asha Verma"
+
+
+def test_admin_stats(client, valid, admin_headers):
+    assert client.get("/api/admin/stats").status_code == 401
+    r = client.get("/api/admin/stats", headers=admin_headers)
+    assert r.status_code == 200
+    assert r.json()["total"] == 0 and len(r.json()["daily"]) == 14
+    post(client, valid, headers={"X-Forwarded-For": "3.3.3.3, 9.9.9.9"})
+    d = client.get("/api/admin/stats", headers=admin_headers).json()
+    assert d["total"] == 1 and d["by_status"]["New"] == 1
+    assert d["by_service"]["Website Development"] == 1
+    assert d["last_7_days"] == 1 and d["daily"][-1]["count"] == 1
+    assert "asha@example.com" not in str(d)

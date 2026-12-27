@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 from ..config import Settings, get_settings
 from ..database import get_db
 from ..models import Enquiry, EnquiryStatus
-from ..schemas import (EnquiryCreate, EnquiryOut, EnquiryPage, EnquiryReceipt, LoginIn,
-                       Service, StatusUpdate, TokenOut)
+from ..schemas import (DayCount, EnquiryCreate, EnquiryOut, EnquiryPage, EnquiryReceipt, LoginIn,
+                       Service, StatsOut, StatusUpdate, TokenOut)
 from ..security import (client_ip, limiter, make_token, rate_limit_enquiries,
                         require_admin, verify_admin_password)
 from ..whatsapp import build_message, build_url
@@ -124,3 +124,31 @@ def update_status(enquiry_id: int, body: StatusUpdate, db: Session = Depends(get
     db.commit()
     db.refresh(e)
     return e
+
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+@router.get("/admin/stats", response_model=StatsOut, dependencies=[Depends(require_admin)])
+def admin_stats(db: Session = Depends(get_db)):
+    """Counts for the admin dashboard. No personal data is returned."""
+    total = db.scalar(select(func.count()).select_from(Enquiry)) or 0
+    by_status = {st.value: 0 for st in EnquiryStatus}
+    for key, n in db.execute(select(Enquiry.status, func.count()).group_by(Enquiry.status)).all():
+        by_status[key] = n
+    by_service = {sv.value: 0 for sv in Service}
+    for key, n in db.execute(select(Enquiry.service, func.count()).group_by(Enquiry.service)).all():
+        by_service[key] = n
+    today = datetime.now(IST).date()
+    days = [today - timedelta(days=i) for i in range(13, -1, -1)]
+    since = datetime.now(timezone.utc) - timedelta(days=15)
+    counts = {d.isoformat(): 0 for d in days}
+    for (created,) in db.execute(select(Enquiry.created_at).where(Enquiry.created_at >= since)).all():
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        key = created.astimezone(IST).date().isoformat()
+        if key in counts:
+            counts[key] += 1
+    daily = [DayCount(date=d, count=c) for d, c in counts.items()]
+    return StatsOut(total=total, last_7_days=sum(x.count for x in daily[-7:]), by_status=by_status,
+                    by_service=by_service, daily=daily)
