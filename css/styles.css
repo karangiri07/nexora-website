@@ -381,3 +381,15 @@ nav.m,.r .btn{display:none}.bg{display:block}#mega{display:none}
 .cbi button svg{width:20px;height:20px}
 @media(max-width:900px) and (min-height:560px) and (max-height:760px) and (prefers-reduced-motion:no-preference){.pj p{-webkit-line-clamp:2}.hp{display:none}.pj .im{aspect-ratio:16/9}.hs-in{padding-top:64px}}
 @media(max-width:900px) and (min-height:560px) and (max-height:640px) and (prefers-reduced-motion:no-preference){.pj p{display:none}}
+
+/* stats */
+.stats{padding:clamp(28px,5vw,56px) 0;background:linear-gradient(180deg,#08070D,#100D18);border-top:1px solid rgba(139,92,246,.18)}
+.sts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,24px)}
+.sts li{display:flex;flex-direction:column;gap:6px;padding:clamp(16px,2.4vw,32px);border-radius:22px;border:1px solid rgba(167,139,250,.22);background:linear-gradient(160deg,rgba(139,92,246,.12),rgba(21,17,31,.7));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sts b{font:500 clamp(34px,6vw,72px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;background:linear-gradient(135deg,#fff,#C4B5FD 60%,#8B5CF6);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.sts span{font-size:clamp(12px,1.3vw,15px);color:#A7A2B3;letter-spacing:.04em}
+.stn{margin:14px 2px 0;font-size:12.5px;color:#A7A2B3;opacity:.8;max-width:none}
+@media(max-width:380px){.sts li{padding:14px 12px;border-radius:16px}.sts span{letter-spacing:0}}
+@media(max-width:380px){.logo{font-size:18px;letter-spacing:.1em;gap:8px}.logo img{height:24px}.bg{width:44px;height:44px}}
+/* chat bubble appears after the hero so it never covers the hero buttons */
+.cb{transition:opacity .35s,transform .35s}.cb:not(.v):not(.o){opacity:0;pointer-events:none;transform:translateY(12px)}
