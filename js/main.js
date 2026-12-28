@@ -193,3 +193,7 @@ var b=n.querySelectorAll('button'),cs=[].slice.call(tr.querySelectorAll('.pj'));
 function go(d){var l=tr.getBoundingClientRect().left+(parseFloat(getComputedStyle(tr).paddingLeft)||0),i=0,m=1e9;cs.forEach(function(c,k){var x=Math.abs(c.getBoundingClientRect().left-l);if(x<m){m=x;i=k}});
 var t=i+d;if(t<0)return tr.scrollTo({left:tr.scrollWidth,behavior:'smooth'});if(t>=cs.length)return tr.scrollTo({left:0,behavior:'smooth'});tr.scrollBy({left:cs[t].getBoundingClientRect().left-cs[i].getBoundingClientRect().left,behavior:'smooth'})}
 b[0].onclick=function(){go(-1)};b[1].onclick=function(){go(1)}})();
+/* visual upgrade: hero particles + staggered reveal */
+(function(){var p=document.querySelector('.hbg .pts');if(p){var n=innerWidth<700?10:18,s='';for(var i=0;i<n;i++)s+='<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--y:'+(Math.random()*90).toFixed(1)+'%;--s:'+(2+Math.random()*3).toFixed(1)+'px;--t:'+(5+Math.random()*7).toFixed(1)+'s"></i>';p.innerHTML=s}
+if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var g=['.sts','.mems','#st','.wy','.tc'];g.forEach(function(sel){var box=document.querySelector(sel);if(!box)return;var kids=[].slice.call(box.children);kids.forEach(function(k,i){k.classList.add('stg');k.style.setProperty('--i',i)});var o=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){kids.forEach(function(k){k.classList.add('sin')});o.disconnect()}})},{threshold:.12});o.observe(box)})})();
