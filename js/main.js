@@ -156,3 +156,21 @@ if(r.top>y||r.bottom<innerHeight*.35)return set(null);
 for(var i=0;i<cards.length;i++){var b=cards[i].getBoundingClientRect();if(b.top<=y&&b.bottom>=y)return set(cards[i])}}
 addEventListener('scroll',function(){if(!wait){wait=true;requestAnimationFrame(pick)}},{passive:true});
 box.addEventListener('click',function(){current=box.querySelector('.ip.on')})})();
+/* industries: desktop autoplay with progress dots */
+(function(){var box=document.getElementById('ind');if(!box)return;var cards=[].slice.call(box.children),desk=matchMedia('(min-width:981px)'),still=matchMedia('(prefers-reduced-motion:reduce)'),MS=4500;
+var dots=document.createElement('div');dots.className='idots';dots.setAttribute('role','group');dots.setAttribute('aria-label','Industries');
+var ds=cards.map(function(c,k){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show '+c.querySelector('h3 span').textContent);b.innerHTML='<i></i>';b.onclick=function(){hold=Date.now()+12000;show(k)};dots.appendChild(b);return b});
+box.parentNode.insertBefore(dots,box.nextSibling);
+var cur=0,vis=false,over=false,hold=0,tm=null;
+function show(n){cur=n;cards.forEach(function(c,k){var on=k===n;c.classList.toggle('on',on);c.querySelector('button').setAttribute('aria-expanded',on)});
+ds.forEach(function(d,k){d.classList.remove('a');if(k===n){void d.offsetWidth;d.classList.add('a')}});
+var f=document.activeElement;if(f&&box.contains(f)&&f.blur&&!over)f.blur()}
+function sync(){var i=cards.findIndex(function(c){return c.classList.contains('on')});if(i>-1&&i!==cur){cur=i;ds.forEach(function(d,k){d.classList.toggle('a',k===i)})}}
+function tick(){if(!desk.matches||still.matches||!vis||over||Date.now()<hold)return;show((cur+1)%cards.length)}
+function run(){clearInterval(tm);if(desk.matches&&!still.matches&&vis){tm=setInterval(tick,MS)}}
+box.addEventListener('mouseenter',function(){over=true;dots.classList.add('p')});box.addEventListener('mouseleave',function(){over=false;hold=Date.now()+2000;dots.classList.remove('p');sync();ds.forEach(function(d,k){d.classList.toggle('a',k===cur)})});
+box.addEventListener('click',function(){hold=Date.now()+12000;setTimeout(sync,0)});
+dots.addEventListener('mouseenter',function(){over=true;dots.classList.add('p')});dots.addEventListener('mouseleave',function(){over=false;dots.classList.remove('p')});
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis&&desk.matches&&!cards.some(function(c){return c.classList.contains('on')}))show(0);else if(vis)sync();run()},{threshold:.35}).observe(box);
+desk.addEventListener&&desk.addEventListener('change',run);
+})();

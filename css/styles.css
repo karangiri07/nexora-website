@@ -462,3 +462,13 @@ nav.m,.r .btn{display:none}.bg{display:block}#mega{display:none}
 .sa img{display:block;width:100%;height:100%;object-fit:contain}.sc .sa{padding:0;aspect-ratio:4/3;height:auto;min-height:0;overflow:hidden}
 /* phones: one column, the card in view opens on scroll */
 @media(max-width:600px){.ind{grid-template-columns:minmax(0,1fr);gap:12px}.ip,.ip.on{padding:12px}.ip h3{font-size:18px}}
+/* industries autoplay dots (desktop only) */
+.idots{display:none}
+@media(min-width:981px){.idots{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.idots button{position:relative;width:10px;height:10px;padding:0;border:0;border-radius:99px;background:#8b5cf655;cursor:pointer;overflow:hidden;transition:width .35s,background .3s}
+.idots button:hover{background:#a78bfa}.idots button i{position:absolute;inset:0;width:0;background:#c4b5fd;border-radius:inherit}
+.idots button.a{width:44px;background:#8b5cf655}.idots button.a i{animation:idot 4.5s linear forwards}
+.idots.p button.a i{animation-play-state:paused}
+.idots button:focus-visible{outline:2px solid #c4b5fd;outline-offset:3px}}
+@keyframes idot{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.idots button.a i{animation:none;width:100%}}
