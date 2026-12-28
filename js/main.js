@@ -37,7 +37,7 @@ var ids=['home','services','work','about'],links=$$('#nv>a,#nv>button');
 var so=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){var m={home:0,belief:0,capabilities:1,services:1,industries:1,work:2,about:3,founder:3,philosophy:3,process:3,tech:3,why:3,stats:0}[e.target.id];links.forEach(function(l,j){l.classList.toggle('a',j===m)})}})},{rootMargin:'-45% 0px -50% 0px'});
 $$('main>section').forEach(function(s){so.observe(s)});
 /* scroll: progress, horizontal story, timeline, parallax orb */
-var hs=$('#work'),tr=$('#tr'),st=$('#st'),sps=$$('.sp'),mq=matchMedia('(min-height:560px) and (prefers-reduced-motion:no-preference)'),orb=$('#orb'),tk=false;
+var hs=$('#work'),tr=$('#tr'),st=$('#st'),sps=$$('.sp'),mq=matchMedia('(min-width:901px) and (min-height:560px) and (prefers-reduced-motion:no-preference)'),orb=$('#orb'),tk=false;
 function onS(){tk=false;var h=document.documentElement,y=scrollY;hd.classList.toggle('s',y>30);$('#pg').style.transform='scaleX('+(y/(h.scrollHeight-innerHeight||1))+')';
 if(mq.matches){var r=hs.getBoundingClientRect(),mx=hs.offsetHeight-innerHeight,p=Math.min(1,Math.max(0,-r.top/(mx||1)));tr.style.transform='translateX('+(-p*Math.max(0,tr.scrollWidth-innerWidth))+'px)';hs.style.setProperty('--hp',p)}else{tr.style.transform='';hs.style.removeProperty('--hp')}
 var b=st.getBoundingClientRect(),q=Math.min(1,Math.max(0,(innerHeight*.7-b.top)/b.height));st.style.setProperty('--pr',q);sps.forEach(function(s,i){s.classList.toggle('on',q>=(i/sps.length)+.02)});
@@ -174,3 +174,15 @@ dots.addEventListener('mouseenter',function(){over=true;dots.classList.add('p')}
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis&&desk.matches&&!cards.some(function(c){return c.classList.contains('on')}))show(0);else if(vis)sync();run()},{threshold:.35}).observe(box);
 desk.addEventListener&&desk.addEventListener('change',run);
 })();
+
+/* projects: where the page scrolls normally (phones/tablets) the strip slides on its own */
+(function(){var tr=document.getElementById('tr'),w=document.getElementById('work');if(!tr||!w)return;
+var flow=matchMedia('(max-width:900px),(max-height:559px)'),still=matchMedia('(prefers-reduced-motion:reduce)'),vis=false,hold=0,t=null;
+var cards=[].slice.call(tr.querySelectorAll('.pj'));
+function cur(){var l=tr.getBoundingClientRect().left+(parseFloat(getComputedStyle(tr).paddingLeft)||0),b=0,d=1e9;cards.forEach(function(c,i){var x=Math.abs(c.getBoundingClientRect().left-l);if(x<d){d=x;b=i}});return b}
+function next(){if(!flow.matches||still.matches||!vis||Date.now()<hold||!cards.length)return;var i=cur();
+if(i>=cards.length-1)tr.scrollTo({left:0,behavior:'smooth'});else tr.scrollBy({left:cards[i+1].getBoundingClientRect().left-cards[i].getBoundingClientRect().left,behavior:'smooth'})}
+function pause(){hold=Date.now()+9000}
+['touchstart','pointerdown','wheel','focusin','keydown'].forEach(function(e){tr.addEventListener(e,pause,{passive:true})});
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting},{threshold:.5}).observe(tr);
+t=setInterval(next,4500)})();
