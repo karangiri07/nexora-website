@@ -646,3 +646,16 @@ section::before,section::after{background-image:none}
 .wrap{max-width:1560px;padding:0 clamp(16px,3.2vw,48px)}
 @media(min-width:981px){.ip.on,.ip:focus-within{flex:3.2}}
 .sg,.tr{max-width:none}
+/* progress dots: projects + industries (bright, visible on light) */
+.pjn{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}
+.pdots,.idots{display:flex;align-items:center;gap:10px}
+.pdots button,.idots button{position:relative;width:12px;height:12px;padding:0;border:0;border-radius:99px;background:rgba(124,58,237,.28);cursor:pointer;overflow:hidden;transition:width .4s,background .3s,transform .2s}
+.pdots button:hover,.idots button:hover{background:rgba(124,58,237,.55);transform:scale(1.15)}
+.pdots button i,.idots button i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#7C3AED,#D946EF 60%,#F97316);border-radius:inherit}
+.pdots button.a,.idots button.a{width:56px;background:rgba(124,58,237,.2)}
+.pdots button.a i{animation:idot 4.5s linear forwards}.idots button.a i{animation:idot 4.5s linear forwards}
+.pdots.p button.a i,.idots.p button.a i{animation-play-state:paused}
+.pdots button:focus-visible,.idots button:focus-visible{outline:2px solid #7C3AED;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.pdots button.a i,.idots button.a i{animation:none;width:100%}}
+@media(max-width:600px){.pjn{gap:10px}.pdots{gap:7px}.pdots button{width:9px;height:9px}.pdots button.a{width:34px}}
+#work{padding-bottom:clamp(36px,4vw,56px)}
