@@ -659,3 +659,14 @@ section::before,section::after{background-image:none}
 @media(prefers-reduced-motion:reduce){.pdots button.a i,.idots button.a i{animation:none;width:100%}}
 @media(max-width:600px){.pjn{gap:10px}.pdots{gap:7px}.pdots button{width:9px;height:9px}.pdots button.a{width:34px}}
 #work{padding-bottom:clamp(36px,4vw,56px)}
+/* compact cards */
+.tr{gap:20px}
+.pj{width:min(78vw,500px)!important;gap:10px}
+.im{border-radius:20px}
+.pj h3{font-size:clamp(21px,1.8vw,26px)}.pj p{font-size:14px}.pj .btn{min-height:40px;padding:0 16px;font-size:14px}
+.pdots button.a i{animation-duration:3s}
+.sg>.sc{flex:0 0 min(262px,78vw)!important}
+.sg .sc{border-radius:20px}.sg .sc .sa{aspect-ratio:16/5.2}
+.sg .sc .tg{font-size:14.5px}.sg .sc .sd{font-size:13.5px}.sg .sc li{font-size:12px;padding:4px 9px}.sg .sc .btn{min-height:40px;font-size:14px}
+@media(max-width:600px){.pj{width:84vw!important}}
+.sg .sc .sa{aspect-ratio:16/6.6}

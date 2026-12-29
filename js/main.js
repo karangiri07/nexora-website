@@ -185,7 +185,7 @@ if(i>=cards.length-1)tr.scrollTo({left:0,behavior:'smooth'});else tr.scrollBy({l
 function pause(){hold=Date.now()+9000}
 ['touchstart','pointerdown','wheel','focusin','keydown'].forEach(function(e){tr.addEventListener(e,pause,{passive:true})});
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting},{threshold:.5}).observe(tr);
-t=setInterval(next,4500)})();
+t=setInterval(next,3000)})();
 
 (function(){var tr=document.getElementById('tr');if(!tr)return;var n=document.createElement('div');n.className='snav pjn';
 n.innerHTML='<button type="button" aria-label="Previous project">\u2190</button><button type="button" aria-label="Next project">\u2192</button>';tr.parentNode.insertBefore(n,tr.nextSibling);
@@ -208,3 +208,10 @@ function set(i,force){if(i===act&&!force)return;act=i;bs.forEach(function(b,k){b
 var raf=0;tr.addEventListener('scroll',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){set(cur())})},{passive:true});
 ['touchstart','pointerdown','wheel','keydown'].forEach(function(e){tr.addEventListener(e,pz,{passive:true})});nav.addEventListener('click',function(e){if(e.target.closest('button:not(.pdots button)'))pz()});
 set(0)})();
+/* services: auto-slide */
+(function(){var g=document.getElementById('sg');if(!g)return;var cs=[].slice.call(g.querySelectorAll('.sc')),vis=false,hold=0,still=matchMedia('(prefers-reduced-motion:reduce)');
+function pause(){hold=Date.now()+8000}['touchstart','pointerdown','wheel','focusin','keydown'].forEach(function(e){g.addEventListener(e,pause,{passive:true})});
+var nv=g.parentNode.querySelector('.snav');if(nv)nv.addEventListener('click',pause);
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting},{threshold:.4}).observe(g);
+setInterval(function(){if(!vis||still.matches||Date.now()<hold||!cs.length)return;var w=cs[1]?cs[1].offsetLeft-cs[0].offsetLeft:cs[0].offsetWidth;
+if(g.scrollLeft+g.clientWidth>=g.scrollWidth-6)g.scrollTo({left:0,behavior:'smooth'});else g.scrollBy({left:w,behavior:'smooth'})},3000)})();
