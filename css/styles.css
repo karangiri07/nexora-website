@@ -611,3 +611,4 @@ footer .fg b{color:#14122B!important}footer .logo{color:#14122B!important}
 footer .big{background:linear-gradient(180deg,rgba(124,58,237,.18),transparent);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0}
 #mnu,#menu{background:#fff;color:#14122B}#menu a{color:#14122B}
 #menu a.btn.f{color:#fff}
+.sts{grid-template-columns:repeat(2,minmax(0,1fr))}
