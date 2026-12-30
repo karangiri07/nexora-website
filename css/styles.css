@@ -685,3 +685,13 @@ header.wg #wl .cv{transform:rotate(180deg)}
 .cm{white-space:pre-line;overflow-wrap:anywhere}
 .cm.um{justify-self:end;border-radius:16px 16px 4px 16px;background:linear-gradient(110deg,#7C3AED,#D946EF);color:#fff}
 .cbi button[aria-label]{background:#7C3AED}
+#wmega .wrap{grid-template-columns:repeat(4,1fr)}
+#wmega a{flex-direction:column;align-items:stretch;gap:10px;padding:10px}
+#wmega .pv{width:100%;height:auto;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#171A35;border:1px solid rgba(124,58,237,.2)}
+#wmega .pv img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+#wmega a:hover .pv img{transform:scale(1.05)}
+#wmega small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wmega .wrap{padding-top:18px;padding-bottom:20px;gap:4px 18px}
+#wmega .pv{aspect-ratio:16/7.2}
+#wmega small{-webkit-line-clamp:1}
+@media(max-height:760px){#wmega small{display:none}}
