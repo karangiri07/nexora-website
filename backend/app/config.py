@@ -23,6 +23,12 @@ class Settings(BaseSettings):
     rate_limit_login: int = 8
     admin_token_ttl_seconds: int = 8 * 3600
     duplicate_window_seconds: int = 600
+    # Optional e-mail alert for each new enquiry (all five must be set to enable it).
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    notify_email: str = ""
 
     @field_validator("database_url")
     @classmethod

@@ -670,3 +670,18 @@ section::before,section::after{background-image:none}
 .sg .sc .tg{font-size:14.5px}.sg .sc .sd{font-size:13.5px}.sg .sc li{font-size:12px;padding:4px 9px}.sg .sc .btn{min-height:40px;font-size:14px}
 @media(max-width:600px){.pj{width:84vw!important}}
 .sg .sc .sa{aspect-ratio:16/6.6}
+/* Work dropdown (mirrors Services mega) */
+#wmega{position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--ln);box-shadow:0 30px 60px -30px rgba(80,40,160,.35);opacity:0;visibility:hidden;transform:translateY(-8px);transition:.3s}
+header.wg #wmega{opacity:1;visibility:visible;transform:none}
+#wmega .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 20px;padding-top:24px;padding-bottom:28px}
+#wmega a{display:flex;gap:12px;padding:12px;border-radius:16px;transition:background .25s;align-items:center}#wmega a:hover,#wmega a:focus-visible{background:#F4EEFF}
+#wmega b{display:block;font:500 15px "Space Grotesk",sans-serif;color:#14122B}#wmega small{color:#55526F;font-size:13px;line-height:1.35;display:block}
+#wmega .pv{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,hsl(var(--h) 72% 52%),hsl(var(--h) 60% 28%));color:#fff;font:600 16px "Space Grotesk",sans-serif}
+nav.m #wl .cv{width:12px;height:12px;margin-left:6px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-1px;transition:transform .25s}
+header.wg #wl .cv{transform:rotate(180deg)}
+@media(max-width:900px){#wmega{display:none}}
+/* chat assistant bubbles */
+.cbb{max-height:min(52vh,380px);overflow-y:auto;overscroll-behavior:contain}
+.cm{white-space:pre-line;overflow-wrap:anywhere}
+.cm.um{justify-self:end;border-radius:16px 16px 4px 16px;background:linear-gradient(110deg,#7C3AED,#D946EF);color:#fff}
+.cbi button[aria-label]{background:#7C3AED}

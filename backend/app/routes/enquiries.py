@@ -1,7 +1,7 @@
 import logging
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from ..config import Settings, get_settings
 from ..database import get_db
 from ..models import Enquiry, EnquiryStatus
+from ..notify import notify_enabled, send_enquiry_email
 from ..schemas import (DayCount, EnquiryCreate, EnquiryOut, EnquiryPage, EnquiryReceipt, LoginIn,
                        Service, StatsOut, StatusUpdate, TokenOut)
 from ..security import (client_ip, limiter, make_token, rate_limit_enquiries,
@@ -25,8 +26,8 @@ def _escape_like(s: str) -> str:
 
 @router.post("/enquiries", response_model=EnquiryReceipt, status_code=status.HTTP_201_CREATED,
              dependencies=[Depends(rate_limit_enquiries)])
-def create_enquiry(payload: EnquiryCreate, request: Request, db: Session = Depends(get_db),
-                   s: Settings = Depends(get_settings)):
+def create_enquiry(payload: EnquiryCreate, request: Request, background: BackgroundTasks,
+                   db: Session = Depends(get_db), s: Settings = Depends(get_settings)):
     if payload.website_url:  # honeypot filled -> bot
         log.warning("honeypot triggered ip=%s", client_ip(request))
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Your enquiry could not be processed.")
@@ -61,6 +62,12 @@ def create_enquiry(payload: EnquiryCreate, request: Request, db: Session = Depen
         log.exception("database error while saving enquiry")
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
                             detail="We could not save your enquiry right now. Please try again in a minute.")
+
+    if not duplicate and notify_enabled(s):
+        background.add_task(send_enquiry_email, s, {
+            "ref": enquiry.ref, "name": enquiry.name, "email": enquiry.email, "phone": enquiry.phone,
+            "service": enquiry.service, "business_name": enquiry.business_name, "budget": enquiry.budget,
+            "project_description": enquiry.project_description})
 
     return EnquiryReceipt(
         reference=enquiry.ref,

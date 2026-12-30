@@ -215,3 +215,64 @@ var nv=g.parentNode.querySelector('.snav');if(nv)nv.addEventListener('click',pau
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting},{threshold:.4}).observe(g);
 setInterval(function(){if(!vis||still.matches||Date.now()<hold||!cs.length)return;var w=cs[1]?cs[1].offsetLeft-cs[0].offsetLeft:cs[0].offsetWidth;
 if(g.scrollLeft+g.clientWidth>=g.scrollWidth-6)g.scrollTo({left:0,behavior:'smooth'});else g.scrollBy({left:w,behavior:'smooth'})},3000)})();
+/* Work dropdown in navbar */
+(function(){var hd=document.getElementById('hd'),wm=document.getElementById('wmega'),wl=document.getElementById('wl'),tr=document.getElementById('tr');if(!hd||!wm||!wl||!tr)return;
+var cs=[].slice.call(tr.querySelectorAll('.pj')),box=wm.querySelector('.wrap'),hs=[265,285,245,170,300,225,320,255];
+cs.forEach(function(c,i){var t=(c.querySelector('h3')||{}).textContent||'Project',p=((c.querySelector('p')||{}).textContent||'').trim();if(p.length>62)p=p.slice(0,59).replace(/\s+\S*$/,'')+'…';
+var a=document.createElement('a');a.href='#work';a.dataset.p=i;a.innerHTML='<span class="pv" style="--h:'+hs[i%hs.length]+'"></span><span><b></b><small></small></span>';
+a.querySelector('.pv').textContent=t.charAt(0);a.querySelector('b').textContent=t;a.querySelector('small').textContent=p;box.appendChild(a)});
+function wg(o){hd.classList.toggle('wg',o);if(o)hd.classList.remove('mg')}
+wl.addEventListener('mouseenter',function(){wg(true)});wl.addEventListener('focus',function(){wg(true)});
+hd.addEventListener('mouseleave',function(){wg(false)});
+document.getElementById('sb').addEventListener('mouseenter',function(){wg(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')wg(false)});
+box.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;e.preventDefault();wg(false);tr.dispatchEvent(new Event('pointerdown'));var c=cs[+a.dataset.p],rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.getElementById('work').scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});
+setTimeout(function(){tr.scrollTo({left:tr.scrollLeft+c.getBoundingClientRect().left-(tr.getBoundingClientRect().left+(parseFloat(getComputedStyle(tr).paddingLeft)||0)),behavior:rm?'auto':'smooth'})},rm?0:450)});
+var sb=document.getElementById('sb');sb.addEventListener('click',function(){wg(false)})})();
+/* chat assistant: rule-based replies + booking that saves a real enquiry */
+(function(){var p=document.getElementById('cbp'),fm=document.getElementById('cbi'),inp=document.getElementById('cbm'),bd=p&&p.querySelector('.cbb'),hd=p&&p.querySelector('.cbh small');if(!p||!fm||!bd)return;
+var C=window.SOFTLANCE_CONTACT||{},api=C.api,num=C.whatsapp||'918767911758';if(hd)hd.textContent='Automated assistant';
+var SV=[['Website','Website Development'],['AI automation','AI Automation'],['Custom software','Custom Software'],['UI/UX design','UI/UX Design'],['Integrations','Business Integrations'],['Digital presence','Digital Growth']];
+var ans={svc:'We build business websites, AI automation (leads, enquiries, WhatsApp, Sheets), custom software such as CRMs and dashboards, UI/UX design, business integrations (payments, WhatsApp, email, APIs) and digital presence (SEO, performance, analytics).',
+price:'We don\u2019t have a fixed price list \u2014 the cost depends on what you need. Book a consultation and share your requirement; the team will reply with a quote.',
+time:'Timelines depend on the scope. The team confirms a realistic timeline after understanding your requirement.',
+work:'You can see our projects in the Work section of this page, including Staycation, LeadFlow AI, ShopEase and Sparkling Whites.',
+how:'Our process: Discover \u2192 Strategise \u2192 Design \u2192 Develop \u2192 Test \u2192 Launch \u2192 Support.',
+hi:'Hi! \uD83D\uDC4B I\u2019m the SOFTLANCE assistant (an automated bot, not a person). Ask me about our services, or book a consultation.',
+fb:'I\u2019m a simple bot, so I might not have that answer. You can book a consultation here or message the team directly on WhatsApp.'};
+var st=null,d={};
+function el(t,c,x){var e=document.createElement(t);e.className=c;if(x!=null)e.textContent=x;return e}
+function scroll(){bd.scrollTop=bd.scrollHeight}
+function bot(t){var m=el('p','cm',t);bd.appendChild(m);scroll();return m}
+function me(t){bd.appendChild(el('p','cm um',t));scroll()}
+function opts(list){var w=el('div','cqs');list.forEach(function(o){var b=el('button','',o[0]);b.type='button';b.onclick=function(){w.remove();me(o[0]);o[1]()};w.appendChild(b)});bd.appendChild(w);scroll()}
+function wa(t){window.open('https://wa.me/'+num+'?text='+encodeURIComponent(t),'_blank','noopener')}
+function menu(){opts([['Our services',function(){bot(ans.svc);menu()}],['How we work',function(){bot(ans.how);menu()}],['Book a consultation',book],['Chat on WhatsApp',function(){bot('Opening WhatsApp\u2026');wa('Hello SOFTLANCE Team! I\u2019d like to discuss a project.\n\nSource: SOFTLANCE Website')}]])}
+function ask(q,ph,type){bot(q);st=type;inp.placeholder=ph;inp.focus({preventScroll:true})}
+function book(){d={};bot('Great! I\u2019ll collect a few details and save them as an enquiry for the team. Which service do you need?');opts(SV.map(function(s){return[s[0],function(){d.service=s[1];ask('Your name?','Your name','name')}]}))}
+function done(){st=null;inp.placeholder='Type your message\u2026'}
+function submit(){var m=bot('Saving your enquiry\u2026 (the first request can take up to a minute)');
+var body={name:d.name,email:d.email,service:d.service,project_description:d.desc};if(d.phone)body.phone=d.phone;
+var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){ctl&&ctl.abort()},90000);
+fetch(api+'/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl&&ctl.signal}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(o){clearTimeout(to);
+if(o.ok&&o.j.reference){m.textContent='Saved \u2705 Your reference is '+o.j.reference+'. The team has your details. For the fastest reply, also tap below and press Send in WhatsApp.';
+var b=el('div','cqs');var a=el('button','','Send on WhatsApp');a.type='button';a.onclick=function(){window.open(o.j.whatsapp_url,'_blank','noopener')};b.appendChild(a);bd.appendChild(b);scroll()}
+else{var e=o.j&&o.j.detail;m.textContent='Sorry, I couldn\u2019t save that'+(typeof e==='string'?': '+e:'. Please check your details')+'.';opts([['Try again',function(){d.desc=null;ask('Please describe your project briefly.','Describe your project','desc')}],['Chat on WhatsApp',function(){wa('Hello SOFTLANCE Team! I\u2019m '+d.name+'. I need '+d.service+'. '+d.desc)}]])}}).catch(function(){clearTimeout(to);m.textContent='I couldn\u2019t reach the server right now, so nothing was saved. Please try again in a minute or message us on WhatsApp.';opts([['Chat on WhatsApp',function(){wa('Hello SOFTLANCE Team! I\u2019m '+d.name+'. I need '+d.service+'. '+d.desc)}]])});done()}
+function reply(t){var s=t.toLowerCase();
+if(/book|consult|quote|enquir|inquir|appointment|meeting|call me/.test(s))return book();
+if(/price|cost|charge|rate|budget|how much|fee/.test(s))return bot(ans.price),menu();
+if(/time|how long|deadline|days|weeks|delivery/.test(s))return bot(ans.time),menu();
+if(/service|offer|what do you|website|app|automat|software|design|seo|integrat|whatsapp bot|ai\b/.test(s))return bot(ans.svc),menu();
+if(/project|portfolio|work|demo|example/.test(s))return bot(ans.work),menu();
+if(/process|how do you|steps/.test(s))return bot(ans.how),menu();
+if(/^(hi|hello|hey|hii|namaste)\b/.test(s))return bot(ans.hi),menu();
+if(/contact|number|phone|talk|human|person|whatsapp/.test(s)){bot('The team replies on WhatsApp. Opening it for you\u2026');return wa('Hello SOFTLANCE Team! '+t+'\n\nSource: SOFTLANCE Website')}
+bot(ans.fb);menu()}
+fm.onsubmit=function(e){e.preventDefault();var v=inp.value.trim();if(!v){inp.focus();return}inp.value='';me(v);
+if(st==='name'){if(v.length<2)return bot('Please enter your full name.');d.name=v;return ask('Your WhatsApp / phone number? (type "skip" if you prefer not to share)','Phone number','phone')}
+if(st==='phone'){if(!/^skip$/i.test(v)){var g=v.replace(/[^\d]/g,'');if(g.length<8||g.length>15)return bot('That doesn\u2019t look like a valid number. Include the country code, or type "skip".');d.phone=v}return ask('Your email address?','you@example.com','email')}
+if(st==='email'){if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))return bot('Please enter a valid email address.');d.email=v;return ask('Briefly describe what you need (at least 10 characters).','Describe your project','desc')}
+if(st==='desc'){if(v.length<10)return bot('Please add a little more detail (at least 10 characters).');d.desc=v;st=null;inp.placeholder='Type your message\u2026';bot('Please confirm:\nService: '+d.service+'\nName: '+d.name+(d.phone?'\nPhone: '+d.phone:'')+'\nEmail: '+d.email+'\nDetails: '+d.desc);return opts([['Confirm & save',submit],['Start over',book]])}
+reply(v)};
+bd.innerHTML='';bot(ans.hi);menu()})();

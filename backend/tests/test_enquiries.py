@@ -301,3 +301,27 @@ def test_admin_stats(client, valid, admin_headers):
     assert d["by_service"]["Website Development"] == 1
     assert d["last_7_days"] == 1 and d["daily"][-1]["count"] == 1
     assert "asha@example.com" not in str(d)
+
+
+def test_new_enquiry_sends_email_when_configured(client, valid, monkeypatch):
+    from app.config import get_settings
+    sent = []
+    monkeypatch.setenv("SMTP_HOST", "smtp.example.com")
+    monkeypatch.setenv("SMTP_USER", "me@example.com")
+    monkeypatch.setenv("SMTP_PASSWORD", "x")
+    monkeypatch.setenv("NOTIFY_EMAIL", "owner@example.com")
+    get_settings.cache_clear()
+    import app.routes.enquiries as r
+    monkeypatch.setattr(r, "send_enquiry_email", lambda s, e: sent.append(e["ref"]))
+    assert client.post("/api/enquiries", json=valid).status_code == 201
+    assert len(sent) == 1
+    client.post("/api/enquiries", json=valid)  # duplicate -> no second mail
+    assert len(sent) == 1
+
+
+def test_no_email_without_smtp_settings(client, valid, monkeypatch):
+    import app.routes.enquiries as r
+    sent = []
+    monkeypatch.setattr(r, "send_enquiry_email", lambda s, e: sent.append(1))
+    assert client.post("/api/enquiries", json=valid).status_code == 201
+    assert sent == []
